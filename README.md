@@ -1,5 +1,7 @@
 # Switchman
 
+[![CI](https://github.com/myselfshravan/switchman/actions/workflows/ci.yml/badge.svg)](https://github.com/myselfshravan/switchman/actions/workflows/ci.yml)
+
 **The browser picker that learns.** Switchman is a macOS menu-bar app that becomes your default
 browser and sends every link you click to the *right* real browser: automatically when it knows,
 with a fast picker when it doesn't. It learns precise rules from your choices: domain,
@@ -13,6 +15,19 @@ sites (GitHub, Google, Notion…) with different accounts.
 <!-- GIF: click a Slack link → picker → "Remember" → next time it just opens in Brave -->
 
 ## How it works
+
+```mermaid
+flowchart LR
+  L[Link clicked anywhere] --> S[Switchman<br/>default browser]
+  S --> K[Normalise to URLKey<br/>host, path, authuser, source app]
+  K --> R{rules.json<br/>first match wins}
+  R -->|match| B[Open in Chrome / Brave / Arc / ...]
+  R -->|no match or ⌥ held| P[Picker at cursor]
+  P --> B
+  P --> D[(Local decision log)]
+  D --> E[Suggestion engine<br/>split mixed domains until ≥90% clean]
+  E -->|you accept| R
+```
 
 1. **Rules first.** An ordered list in `rules.json`. First match wins.
 2. **Otherwise, a picker.** It pops up at your cursor: press `1`–`9`, `↑↓ Return` or `Esc`.
